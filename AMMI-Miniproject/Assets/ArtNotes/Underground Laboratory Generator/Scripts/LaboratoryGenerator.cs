@@ -9,6 +9,7 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
     {
         [Header("Generation Settings")]
         public bool GenerateOnStart = true;
+        public int HandleCount = 6;
 
         [Range(3, 100)]
         public int RoomCount = 9;
@@ -19,6 +20,7 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
         [Header("Door Prefabs")]
         public GameObject[] DoorPrefabs;
         public GameObject InsteadDoor;
+        public GameObject InsteadDoorHandle;
 
         [Header("Placement Settings")]
         [Range(1, 500)]
@@ -334,19 +336,34 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
 
             AvailableExits.RemoveAll(exit => exit == null);
 
+            int ExitCount = AvailableExits.Count;
+
             foreach (Transform exit in AvailableExits)
             {
                 if (exit == null)
                     continue;
-
-                Instantiate(
-                    InsteadDoor,
-                    exit.position,
-                    exit.rotation,
-                    transform
-                );
+                if(ExitCount <= HandleCount)
+                {
+                    Instantiate(
+                        InsteadDoorHandle,
+                        exit.position,
+                        exit.rotation,
+                        transform
+                    );
+                    HandleCount--;
+                }
+                else
+                {
+                    Instantiate(
+                        InsteadDoor,
+                        exit.position,
+                        exit.rotation,
+                        transform
+                    );
+                }
 
                 Destroy(exit.gameObject);
+                ExitCount--;
             }
 
 
