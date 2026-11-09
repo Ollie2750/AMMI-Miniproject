@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,101 +7,440 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
 {
     public class LaboratoryGenerator : MonoBehaviour
     {
+        [Header("Generation Settings")]
         public bool GenerateOnStart = true;
-        [Range(3, 100)] public int RoomCount = 9;
-        public LayerMask CellLayer;
 
-        public GameObject InsteadDoor;
-        public GameObject[] DoorPrefabs;
+        [Range(3, 100)]
+        public int RoomCount = 9;
+
+        [Header("Room Prefabs")]
         public Cell[] CellPrefabs;
 
+        [Header("Door Prefabs")]
+        public GameObject[] DoorPrefabs;
+        public GameObject InsteadDoor;
+
+        [Header("Placement Settings")]
+        [Range(1, 500)]
+        public int MaxPlacementAttempts = 100;
+
+        [Range(1, 5000)]
+        public int MaxGenerationAttempts = 1000;
+
+
+        private readonly List<Transform> AvailableExits =
+            new List<Transform>();
+
+        private readonly List<BoxCollider> PlacedRoomColliders =
+            new List<BoxCollider>();
 
 
         private void Start()
         {
             if (GenerateOnStart)
-                StartCoroutine(StartGeneration());
+            {
+                StartCoroutine(GenerateLaboratory());
+            }
         }
 
-        private IEnumerator StartGeneration()
+
+        private IEnumerator GenerateLaboratory()
         {
-            List<Transform> CreatedExits = new List<Transform>();
-            Cell StartRoom = Instantiate(CellPrefabs[Random.Range(0, CellPrefabs.Length)], Vector3.zero, Quaternion.identity, transform);
-            for (int i = 0; i < StartRoom.Exits.Length; i++)
-                CreatedExits.Add(StartRoom.Exits[i].transform);
-            StartRoom.TriggerBox.enabled = true;
+            // Validate settings
 
-            int limit = 1000, roomsLeft = RoomCount - 1;
-            while (limit > 0 && roomsLeft > 0)
+            if (CellPrefabs == null || CellPrefabs.Length == 0)
             {
-                limit--;
+                Debug.LogError("No Cell Prefabs assigned!");
+                yield break;
+            }
 
-                Cell selectedPrefab = Instantiate(CellPrefabs[Random.Range(0, CellPrefabs.Length)], Vector3.zero, Quaternion.identity, transform);
+            if (DoorPrefabs == null || DoorPrefabs.Length == 0)
+            {
+                Debug.LogError("No Door Prefabs assigned!");
+                yield break;
+            }
 
-                int lim = 100;
-                bool collided;
-                Transform selectedExit;
-                Transform createdExit; // из списка созданных входов
+            if (InsteadDoor == null)
+            {
+                Debug.LogError("InsteadDoor prefab is missing!");
+                yield break;
+            }
 
-                selectedPrefab.TriggerBox.enabled = false; // чтобы сам себя не проверял на наличие нахлеста ВЫКЛЮЧИЛ
 
-                do
+            AvailableExits.Clear();
+            PlacedRoomColliders.Clear();
+
+
+            // ------------------------------------------------
+            // CREATE STARTING ROOM
+            // ------------------------------------------------
+
+            Cell startRoom = Instantiate(
+                CellPrefabs[Random.Range(0, CellPrefabs.Length)],
+                transform.position,
+                transform.rotation,
+                transform
+            );
+
+            if (startRoom == null || startRoom.TriggerBox == null)
+            {
+                Debug.LogError("Starting room has no TriggerBox!");
+                yield break;
+            }
+
+            startRoom.TriggerBox.enabled = true;
+
+            PlacedRoomColliders.Add(startRoom.TriggerBox);
+
+            AddRoomExits(startRoom);
+
+
+            int roomsLeft = RoomCount - 1;
+            int generationAttempts = 0;
+
+
+            // ------------------------------------------------
+            // GENERATE ROOMS
+            // ------------------------------------------------
+
+            while (roomsLeft > 0 &&
+                   generationAttempts < MaxGenerationAttempts)
+            {
+                generationAttempts++;
+
+                // Remove destroyed exits
+                AvailableExits.RemoveAll(exit => exit == null);
+
+                if (AvailableExits.Count == 0)
                 {
-                    lim--;
+                    Debug.LogWarning(
+                        "No available exits left. Generation stopped."
+                    );
+                    break;
+                }
 
-                    createdExit = CreatedExits[Random.Range(0, CreatedExits.Count)];
-                    selectedExit = selectedPrefab.Exits[Random.Range(0, selectedPrefab.Exits.Length)].transform;
 
-                    // rotation
-                    float shiftAngle = createdExit.eulerAngles.y + 180 - selectedExit.eulerAngles.y;
-                    selectedPrefab.transform.Rotate(new Vector3(0, shiftAngle, 0)); // выходы повернуты друг напротив друга
+                // Create a random room
 
-                    // position
-                    Vector3 shiftPosition = createdExit.position - selectedExit.position;
-                    selectedPrefab.transform.position += shiftPosition; // выходы состыковались
+                Cell newRoom = Instantiate(
+                    CellPrefabs[Random.Range(0, CellPrefabs.Length)],
+                    transform.position,
+                    transform.rotation,
+                    transform
+                );
 
-                    // check
-                    Vector3 center = selectedPrefab.transform.position + selectedPrefab.TriggerBox.center.z * selectedPrefab.transform.forward
-                        + selectedPrefab.TriggerBox.center.y * selectedPrefab.transform.up
-                        + selectedPrefab.TriggerBox.center.x * selectedPrefab.transform.right; // selectedPrefab.TriggerBox.center
-                    Vector3 size = selectedPrefab.TriggerBox.size / 2f; // half size
-                    Quaternion rot = selectedPrefab.transform.localRotation;
-                    collided = Physics.CheckBox(center, size, rot, CellLayer, QueryTriggerInteraction.Collide);
+                if (newRoom == null ||
+                    newRoom.TriggerBox == null ||
+                    newRoom.Exits == null ||
+                    newRoom.Exits.Length == 0)
+                {
+                    Debug.LogError(
+                        "A room prefab is missing TriggerBox or Exits!"
+                    );
+
+                    if (newRoom != null)
+                        Destroy(newRoom.gameObject);
 
                     yield return null;
+                    continue;
+                }
 
-                } while (collided && lim > 0);
 
-                selectedPrefab.TriggerBox.enabled = true; // ВКЛЮЧИЛ
+                newRoom.TriggerBox.enabled = true;
 
-                if (lim > 0)
+
+                // Save original rotation
+                Quaternion originalRotation =
+                    newRoom.transform.rotation;
+
+
+                bool roomPlaced = false;
+
+                Transform selectedExit = null;
+                Transform createdExit = null;
+
+
+                // ------------------------------------------------
+                // TRY PLACING THE ROOM
+                // ------------------------------------------------
+
+                for (int attempt = 0;
+                     attempt < MaxPlacementAttempts;
+                     attempt++)
+                {
+                    AvailableExits.RemoveAll(exit => exit == null);
+
+                    if (AvailableExits.Count == 0)
+                        break;
+
+
+                    // Reset room rotation and position
+
+                    newRoom.transform.rotation = originalRotation;
+                    newRoom.transform.position = transform.position;
+
+
+                    // Choose random exits
+
+                    createdExit = AvailableExits[
+                        Random.Range(0, AvailableExits.Count)
+                    ];
+
+                    GameObject selectedExitObject =
+                        newRoom.Exits[
+                            Random.Range(0, newRoom.Exits.Length)
+                        ];
+
+                    if (selectedExitObject == null)
+                        continue;
+
+                    selectedExit = selectedExitObject.transform;
+
+
+                    // --------------------------------------------
+                    // ROTATE ROOM
+                    // --------------------------------------------
+
+                    float angleDifference =
+                        createdExit.eulerAngles.y + 180f -
+                        selectedExit.eulerAngles.y;
+
+                    newRoom.transform.rotation =
+                        Quaternion.AngleAxis(
+                            angleDifference,
+                            Vector3.up
+                        ) * newRoom.transform.rotation;
+
+
+                    // --------------------------------------------
+                    // POSITION ROOM
+                    // --------------------------------------------
+
+                    Vector3 positionDifference =
+                        createdExit.position - selectedExit.position;
+
+                    newRoom.transform.position += positionDifference;
+
+
+                    // Update physics transforms
+
+                    Physics.SyncTransforms();
+
+
+                    // --------------------------------------------
+                    // CHECK ROOM COLLISIONS
+                    // --------------------------------------------
+
+                    bool collided = CheckRoomCollision(
+                        newRoom.TriggerBox
+                    );
+
+
+                    if (!collided)
+                    {
+                        roomPlaced = true;
+                        break;
+                    }
+
+
+                    yield return null;
+                }
+
+
+                // ------------------------------------------------
+                // ROOM SUCCESSFULLY PLACED
+                // ------------------------------------------------
+
+                if (roomPlaced &&
+                    createdExit != null &&
+                    selectedExit != null)
                 {
                     roomsLeft--;
 
-                    for (int j = 0; j < selectedPrefab.Exits.Length; j++)
-                        CreatedExits.Add(selectedPrefab.Exits[j].transform);
+                    // Register the new room's collider
 
-                    CreatedExits.Remove(createdExit);
-                    CreatedExits.Remove(selectedExit);
+                    PlacedRoomColliders.Add(
+                        newRoom.TriggerBox
+                    );
 
-                    Instantiate(DoorPrefabs[Random.Range(0, DoorPrefabs.Length)], createdExit.transform.position, createdExit.transform.rotation, transform);
-                    DestroyImmediate(createdExit.gameObject);
-                    DestroyImmediate(selectedExit.gameObject);
+
+                    // Add all new exits except the connected one
+
+                    for (int i = 0; i < newRoom.Exits.Length; i++)
+                    {
+                        if (newRoom.Exits[i] == null)
+                            continue;
+
+                        Transform exit =
+                            newRoom.Exits[i].transform;
+
+                        if (exit != selectedExit)
+                        {
+                            AvailableExits.Add(exit);
+                        }
+                    }
+
+
+                    // Remove the connected old exit
+
+                    AvailableExits.Remove(createdExit);
+
+
+                    // --------------------------------------------
+                    // CREATE CONNECTING DOOR
+                    // --------------------------------------------
+
+                    Instantiate(
+                        DoorPrefabs[
+                            Random.Range(0, DoorPrefabs.Length)
+                        ],
+                        createdExit.position,
+                        createdExit.rotation,
+                        transform
+                    );
+
+
+                    // Remove connected exits
+
+                    Destroy(createdExit.gameObject);
+                    Destroy(selectedExit.gameObject);
+
+
+                    Debug.Log(
+                        "Room placed! Remaining rooms: " + roomsLeft
+                    );
                 }
                 else
-                    DestroyImmediate(selectedPrefab.gameObject);
+                {
+                    // Room could not be placed
+
+                    Destroy(newRoom.gameObject);
+
+                    Debug.Log(
+                        "Could not find a valid position for a room."
+                    );
+                }
+
+
+                Physics.SyncTransforms();
 
                 yield return null;
             }
 
-            // instead doors
-            for (int i = 0; i < CreatedExits.Count; i++)
+
+            // ------------------------------------------------
+            // CREATE INSTEAD DOORS
+            // ------------------------------------------------
+
+            AvailableExits.RemoveAll(exit => exit == null);
+
+            foreach (Transform exit in AvailableExits)
             {
-                Instantiate(InsteadDoor, CreatedExits[i].position, CreatedExits[i].rotation, transform);
-                DestroyImmediate(CreatedExits[i].gameObject);
+                if (exit == null)
+                    continue;
+
+                Instantiate(
+                    InsteadDoor,
+                    exit.position,
+                    exit.rotation,
+                    transform
+                );
+
+                Destroy(exit.gameObject);
             }
 
-            Debug.Log("Finished " + Time.time);
+
+            Physics.SyncTransforms();
+
+
+            // ------------------------------------------------
+            // FINISHED
+            // ------------------------------------------------
+
+            if (roomsLeft > 0)
+            {
+                Debug.LogWarning(
+                    "Generation finished with " +
+                    roomsLeft + " rooms missing."
+                );
+            }
+            else
+            {
+                Debug.Log(
+                    "Laboratory successfully generated! Rooms: " +
+                    RoomCount
+                );
+            }
+        }
+
+
+        // ====================================================
+        // COLLISION DETECTION
+        // ====================================================
+
+        private bool CheckRoomCollision(BoxCollider candidate)
+        {
+            if (candidate == null)
+                return true;
+
+            Physics.SyncTransforms();
+
+
+            // Compare the candidate room against every
+            // previously placed room.
+
+            for (int i = 0; i < PlacedRoomColliders.Count; i++)
+            {
+                BoxCollider existing = PlacedRoomColliders[i];
+
+                if (existing == null || !existing.enabled)
+                    continue;
+
+
+                Vector3 direction;
+                float distance;
+
+
+                bool overlapping = Physics.ComputePenetration(
+                    candidate,
+                    candidate.transform.position,
+                    candidate.transform.rotation,
+
+                    existing,
+                    existing.transform.position,
+                    existing.transform.rotation,
+
+                    out direction,
+                    out distance
+                );
+
+
+                if (overlapping)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+
+        // ====================================================
+        // ADD ROOM EXITS
+        // ====================================================
+
+        private void AddRoomExits(Cell room)
+        {
+            if (room.Exits == null)
+                return;
+
+            foreach (GameObject exit in room.Exits)
+            {
+                if (exit != null)
+                {
+                    AvailableExits.Add(exit.transform);
+                }
+            }
         }
     }
 }
