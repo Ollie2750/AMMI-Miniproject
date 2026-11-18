@@ -7,6 +7,9 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
 {
     public class LaboratoryGenerator : MonoBehaviour
     {
+        [Header("Player Things")]
+        public GameObject Player;
+
         [Header("Generation Settings")]
         public bool GenerateOnStart = true;
         public int HandleCount = 6;
@@ -42,6 +45,7 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
             if (GenerateOnStart)
             {
                 StartCoroutine(GenerateLaboratory());
+                Player.transform.position = new Vector3(transform.position.x, transform.position.y + 1, transform.position.z);
             }
         }
 
