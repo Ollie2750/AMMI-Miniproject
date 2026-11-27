@@ -24,6 +24,8 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
         public GameObject[] DoorPrefabs;
         public GameObject InsteadDoor;
         public GameObject InsteadDoorHandle;
+        private Transform[] leverLocations;
+        public HeartRate heartRateScript;
 
         [Header("Placement Settings")]
         [Range(1, 500)]
@@ -44,6 +46,7 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
         {
             if (GenerateOnStart)
             {
+                leverLocations = new Transform[HandleCount];
                 StartCoroutine(GenerateLaboratory());
                 Player.transform.position = new Vector3(transform.position.x, transform.position.y + 1, transform.position.z);
             }
@@ -348,13 +351,14 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
                     continue;
                 if(ExitCount <= HandleCount)
                 {
-                    Instantiate(
+                    GameObject lever = Instantiate(
                         InsteadDoorHandle,
                         exit.position,
                         exit.rotation,
                         transform
                     );
                     HandleCount--;
+                    leverLocations[HandleCount] = lever.transform;
                 }
                 else
                 {
@@ -392,6 +396,8 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
                     RoomCount
                 );
             }
+
+            heartRateScript.FindLevers(leverLocations);
         }
 
 
