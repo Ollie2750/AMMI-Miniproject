@@ -147,6 +147,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: InsteadDoorHandle
       objectReference: {fileID: 0}
+    - target: {fileID: 2130471771715180275, guid: f513cf2e27540924e941adde1610b5da, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2452605628093816092, guid: f513cf2e27540924e941adde1610b5da, type: 3}
       propertyPath: m_LocalPosition.x
       value: 6.6794896
@@ -272,6 +276,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Room 6
       objectReference: {fileID: 0}
+    - target: {fileID: 2422908841643848120, guid: 4b29d7c4164535146bcce9da5f272cfe, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -393,6 +401,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3244139970805719101, guid: f513cf2e27540924e941adde1610b5da, type: 3}
   m_PrefabInstance: {fileID: 375060352}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &530377571
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2130471771715180275, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_Name
+      value: InsteadDoorExit
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.3216244
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 47.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 3.827617
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2452605628093816092, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 17ea9ddef9efc934086e4c0d28a7f389, type: 3}
 --- !u!1 &607012755 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4076010621664900888, guid: cf8b0493c1968934c8d290e7866949a0, type: 3}
@@ -664,7 +729,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1679684367}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 83517f907991593478f49c6a1a7d4a00, type: 3}
   m_Name: 
@@ -1279,3 +1344,4 @@ SceneRoots:
   - {fileID: 452163279}
   - {fileID: 375060352}
   - {fileID: 1650951712}
+  - {fileID: 530377571}
