@@ -1,6 +1,7 @@
 using extOSC;
-using Unity.VisualScripting;
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
@@ -11,6 +12,7 @@ public class HeartRate : MonoBehaviour
 
     [Header("Heart Rate")]
     public float heartRate = 60;
+    [SerializeField] private TMP_Text watchHeartRate;
 
     [Header("Sonar")]
     [SerializeField] private GameObject playerCamera;
@@ -23,6 +25,11 @@ public class HeartRate : MonoBehaviour
     [SerializeField] private float sonarGrowSpeed;
     [SerializeField] private GameObject sonarEdge;
     private float distanceScale;
+
+    [Header("Timer")]
+    [SerializeField] private float time;
+    [SerializeField] private TMP_Text watchTime;
+
 
 
     private void Start()
@@ -52,15 +59,24 @@ public class HeartRate : MonoBehaviour
         }
 
         moveProvider.moveSpeed = heartRate/10;
+
+        watchHeartRate.text = heartRate.ToString();
     }
 
     private void FixedUpdate()
     {
         if (leverLocations == null) return;
 
+        time -= Time.deltaTime;
         sonarTimer += Time.deltaTime;
-        sonarParent.transform.localEulerAngles = new Vector3(0, 0, playerCamera.transform.eulerAngles.y);
 
+        watchTime.text = ((int)time).ToString();
+        if (time <= 0)
+        {
+            SceneManager.LoadScene("Menu");
+        }
+
+        sonarParent.transform.localEulerAngles = new Vector3(0, 0, playerCamera.transform.eulerAngles.y);
 
         if (sonarTimer > sonarCooldown)
         {
@@ -72,15 +88,54 @@ public class HeartRate : MonoBehaviour
         {
             float speed = sonarGrowSpeed * Time.deltaTime;
             sonar.transform.localScale += new Vector3(speed, speed, 0);
-            if(sonar.transform.localScale.x > 3)
+            switch (heartRate)
             {
-                sonar.GetComponent<Image>().enabled = false;
+                case > 150:
+                    sonar.GetComponent<Image>().enabled = false;
+                    break;
+                case > 130:
+                    if (sonar.transform.localScale.x > 0.5f)
+                    {
+                        sonar.GetComponent<Image>().enabled = false;
+                    }
+                    break;
+                case > 115:
+                    if (sonar.transform.localScale.x > 1f)
+                    {
+                        sonar.GetComponent<Image>().enabled = false;
+                    }
+                    break;
+                case > 100:
+                    if (sonar.transform.localScale.x > 1.5f)
+                    {
+                        sonar.GetComponent<Image>().enabled = false;
+                    }
+                    break;
+                case > 90:
+                    if (sonar.transform.localScale.x > 2f)
+                    {
+                        sonar.GetComponent<Image>().enabled = false;
+                    }
+                    break;
+                case > 80:
+                    if (sonar.transform.localScale.x > 2.5f)
+                    {
+                        sonar.GetComponent<Image>().enabled = false;
+                    }
+                    break;
+                default:
+                    if (sonar.transform.localScale.x > 3)
+                    {
+                        sonar.GetComponent<Image>().enabled = false;
+                    }
+                    break;
             }
 
             for(int i = 0; i < leverLocations.Length; i++)
             {
+                Debug.Log((leverLocations[i].position - sonar.transform.position).magnitude);
                 Vector3 distance = (leverLocations[i].position - sonar.transform.position) * distanceScale;
-                sonarDots[i].transform.localPosition = new Vector3(distance.x * distanceScale, distance.z * distanceScale, -.004f);
+                sonarDots[i].transform.localPosition = new Vector3(distance.x * distanceScale, distance.z * distanceScale, 0);
                 if ((sonarDots[i].transform.localPosition - sonar.transform.localPosition).magnitude <= (sonar.transform.localScale.x * distanceScale)/3)
                 {
                     sonarDots[i].SetActive(true);

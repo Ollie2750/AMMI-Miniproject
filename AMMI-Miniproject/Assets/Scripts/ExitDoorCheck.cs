@@ -19,20 +19,16 @@ public class ExitDoorCheck : MonoBehaviour
 
     private void Update()
     {
-        if (leverList.Count == 6) return;
+        if (leverList.Count != 6) return;
 
-        else
+
+        for (int i = 0; i < leverList.Count; i++)
         {
-            for (int i = 0; i < leverList.Count; i++)
+            if (leverList[i].GetComponent<Lever>().pulled == true)
             {
-                if (gameObject == null) return;
-
-                if (gameObject.GetComponent<Lever>().pulled == true)
-                {
-                    lightsArray[i].gameObject.GetComponent<MeshRenderer>().material = greenMat;
-                    i++;
-                }
+                lightsArray[i].gameObject.GetComponent<MeshRenderer>().material = greenMat;
             }
         }
+        
     }
 }

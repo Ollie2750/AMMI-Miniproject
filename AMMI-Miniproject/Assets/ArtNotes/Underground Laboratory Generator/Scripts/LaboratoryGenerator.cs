@@ -24,6 +24,7 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
         public GameObject[] DoorPrefabs;
         public GameObject InsteadDoor;
         public GameObject InsteadDoorHandle;
+        public GameObject InsteadDoorExit;
         private Transform[] leverLocations;
         public HeartRate heartRateScript;
 
@@ -343,18 +344,21 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
 
             AvailableExits.RemoveAll(exit => exit == null);
 
-            int ExitCount = AvailableExits.Count;
-
-            foreach (Transform exit in AvailableExits)
+            for(int i = 0; i < AvailableExits.Count; i++)
             {
-                if (exit == null)
+                if (AvailableExits[i] == null)
                     continue;
-                if(ExitCount <= HandleCount)
+                if(i == 0)
+                {
+                    InsteadDoorExit.transform.position = AvailableExits[i].position;
+                    InsteadDoorExit.transform.rotation = AvailableExits[i].rotation;
+                }
+                else if((AvailableExits.Count - i == HandleCount) || (Random.Range(0, 2) < 1 && HandleCount > 0))
                 {
                     GameObject lever = Instantiate(
                         InsteadDoorHandle,
-                        exit.position,
-                        exit.rotation,
+                        AvailableExits[i].position,
+                        AvailableExits[i].rotation,
                         transform
                     );
                     HandleCount--;
@@ -364,14 +368,13 @@ namespace ArtNotes.UndergroundLaboratoryGenerator
                 {
                     Instantiate(
                         InsteadDoor,
-                        exit.position,
-                        exit.rotation,
+                        AvailableExits[i].position,
+                        AvailableExits[i].rotation,
                         transform
                     );
                 }
 
-                Destroy(exit.gameObject);
-                ExitCount--;
+                Destroy(AvailableExits[i].gameObject);
             }
 
 
