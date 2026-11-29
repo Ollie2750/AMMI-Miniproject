@@ -14,7 +14,9 @@ public class Lever : MonoBehaviour
 
     private XRGrabInteractable grabInteractable;
     private Transform hand;
-    
+
+    public bool pulled;
+
 
     private float currentAngle;
 
@@ -25,6 +27,8 @@ public class Lever : MonoBehaviour
 
         grabInteractable.selectEntered.AddListener(OnGrab);
         grabInteractable.selectExited.AddListener(OnRelease);
+
+        ExitDoorCheck.instance.leverList.Add(gameObject);
     }
 
     void OnGrab(SelectEnterEventArgs args)
@@ -75,5 +79,11 @@ public class Lever : MonoBehaviour
             newAngle,
             0
         );
+
+        if (currentAngle == -45)
+        {
+            Debug.Log("Lever Pulled");
+            pulled = true;
+        }
     }
 }
