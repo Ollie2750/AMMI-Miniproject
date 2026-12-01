@@ -29,6 +29,7 @@ public class HeartRate : MonoBehaviour
     [Header("Timer")]
     [SerializeField] private float time;
     [SerializeField] private TMP_Text watchTime;
+    private bool GameWon = false;
 
 
 
@@ -66,6 +67,7 @@ public class HeartRate : MonoBehaviour
     private void FixedUpdate()
     {
         if (leverLocations == null) return;
+        if (GameWon) return;
 
         time -= Time.deltaTime;
         sonarTimer += Time.deltaTime;
@@ -146,5 +148,11 @@ public class HeartRate : MonoBehaviour
                 
             }
         }
+    }
+
+    public float GetTimeLeft()
+    {
+        GameWon = true;
+        return time;
     }
 }

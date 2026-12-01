@@ -2,6 +2,7 @@ using ArtNotes.UndergroundLaboratoryGenerator;
 using NUnit.Framework;
 using UnityEngine;
 using System.Collections.Generic;
+using TMPro;
 public class ExitDoorCheck : MonoBehaviour
 {
     public static ExitDoorCheck instance;
@@ -11,13 +12,17 @@ public class ExitDoorCheck : MonoBehaviour
     [SerializeField] private Material redMat;
     [SerializeField] private Material greenMat;
 
+    [SerializeField] private Transform WinLocation;
+    [SerializeField] private TMP_Text WinTimeLeft;
+    [SerializeField] private HeartRate TimeManager;
+
     private void Awake()
     {
         instance = this;
     }
 
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (leverList.Count != 6) return;
 
@@ -30,5 +35,21 @@ public class ExitDoorCheck : MonoBehaviour
             }
         }
         
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if(!other.gameObject.CompareTag("Player")) return;
+
+        for (int i = 0; i < leverList.Count; i++)
+        {
+            if (leverList[i].GetComponent<Lever>().pulled == false)
+            {
+                return;
+            }
+        }
+
+        other.gameObject.transform.position = WinLocation.position;
+        WinTimeLeft.text = ((int)TimeManager.GetTimeLeft()).ToString();
     }
 }
