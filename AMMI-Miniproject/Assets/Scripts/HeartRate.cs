@@ -13,6 +13,7 @@ public class HeartRate : MonoBehaviour
     [Header("Heart Rate")]
     public float heartRate = 60;
     [SerializeField] private TMP_Text watchHeartRate;
+    [SerializeField] private float heartRateToSpeed = 0.1f;
 
     [Header("Sonar")]
     [SerializeField] private GameObject playerCamera;
@@ -31,13 +32,17 @@ public class HeartRate : MonoBehaviour
     [SerializeField] private TMP_Text watchTime;
     private bool GameWon = false;
 
-
+    [Header("Footstep")]
+    [SerializeField] AudioClip[] stepSounds;
+    private Vector3 lastStepLocation;
+    [SerializeField] float distanceForStep;
 
     private void Start()
     {
         receiver.Bind("/avatar/parameters/HR", OnHeartRateReceived);
         sonar.GetComponent<Image>().enabled = false;
         distanceScale = sonarEdge.transform.localPosition.x - sonar.transform.localPosition.x;
+        lastStepLocation = playerCamera.transform.position;
     }
 
     public void FindLevers(Transform[] leverWalls)
@@ -59,7 +64,7 @@ public class HeartRate : MonoBehaviour
             Debug.Log("Heart Rate: " + heartRate + " BPM");
         }
 
-        moveProvider.moveSpeed = heartRate/10;
+        moveProvider.moveSpeed = heartRate * heartRateToSpeed;
 
         watchHeartRate.text = heartRate.ToString();
     }
@@ -68,6 +73,14 @@ public class HeartRate : MonoBehaviour
     {
         if (leverLocations == null) return;
         if (GameWon) return;
+
+        //Debug.Log((lastStepLocation - playerCamera.transform.position).magnitude);
+        if((lastStepLocation - playerCamera.transform.position).magnitude > distanceForStep || (lastStepLocation - playerCamera.transform.position).magnitude < -distanceForStep)
+        {
+            lastStepLocation = playerCamera.transform.position;
+            AudioSource.PlayClipAtPoint(stepSounds[Random.Range(0, stepSounds.Length)], transform.position);
+            
+        }
 
         time -= Time.deltaTime;
         sonarTimer += Time.deltaTime;
@@ -135,7 +148,7 @@ public class HeartRate : MonoBehaviour
 
             for(int i = 0; i < leverLocations.Length; i++)
             {
-                Debug.Log((leverLocations[i].position - sonar.transform.position).magnitude);
+                //Debug.Log((leverLocations[i].position - sonar.transform.position).magnitude);
                 Vector3 distance = (leverLocations[i].position - sonar.transform.position) * distanceScale;
                 sonarDots[i].transform.localPosition = new Vector3(distance.x * distanceScale, distance.z * distanceScale, 0);
                 if ((sonarDots[i].transform.localPosition - sonar.transform.localPosition).magnitude <= (sonar.transform.localScale.x * distanceScale)/3)
@@ -155,4 +168,6 @@ public class HeartRate : MonoBehaviour
         GameWon = true;
         return time;
     }
+
+
 }

@@ -83,7 +83,12 @@ public class Lever : MonoBehaviour
         if (currentAngle == -45)
         {
             Debug.Log("Lever Pulled");
+            if (!pulled)
+            {
+                gameObject.GetComponent<AudioSource>().Play();
+            }
             pulled = true;
+
         }
     }
 }
