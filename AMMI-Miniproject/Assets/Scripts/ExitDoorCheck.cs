@@ -16,6 +16,8 @@ public class ExitDoorCheck : MonoBehaviour
     [SerializeField] private TMP_Text WinTimeLeft;
     [SerializeField] private HeartRate TimeManager;
 
+    [SerializeField] private GameObject player;
+
     private void Awake()
     {
         instance = this;
@@ -39,7 +41,7 @@ public class ExitDoorCheck : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if(!other.gameObject.CompareTag("Player")) return;
+        if(other.gameObject.layer != 6) return;
 
         for (int i = 0; i < leverList.Count; i++)
         {
@@ -49,7 +51,7 @@ public class ExitDoorCheck : MonoBehaviour
             }
         }
 
-        other.gameObject.transform.position = WinLocation.position;
+        player.transform.position = WinLocation.position;
         WinTimeLeft.text = ((int)TimeManager.GetTimeLeft()).ToString();
     }
 }

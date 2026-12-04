@@ -78,7 +78,7 @@ public class HeartRate : MonoBehaviour
         if((lastStepLocation - playerCamera.transform.position).magnitude > distanceForStep || (lastStepLocation - playerCamera.transform.position).magnitude < -distanceForStep)
         {
             lastStepLocation = playerCamera.transform.position;
-            AudioSource.PlayClipAtPoint(stepSounds[Random.Range(0, stepSounds.Length)], transform.position);
+            AudioSource.PlayClipAtPoint(stepSounds[Random.Range(0, stepSounds.Length)], playerCamera.transform.position);
             
         }
 
