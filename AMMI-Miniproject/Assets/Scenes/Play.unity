@@ -266,7 +266,6 @@ RectTransform:
   - {fileID: 636578564}
   - {fileID: 457629330}
   - {fileID: 766148393}
-  - {fileID: 413949634}
   - {fileID: 282532913}
   m_Father: {fileID: 1375097754}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -642,16 +641,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 413949633}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalRotation: {x: -0, y: -0.000000001317089, z: -0.000000001317089, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 57542649}
+  m_Father: {fileID: 1703932127}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0076, y: 0.0181}
+  m_AnchoredPosition: {x: 0.0076020057, y: 0.00009524077}
   m_SizeDelta: {x: 0.005, y: 0.005}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &413949635
@@ -2806,6 +2805,7 @@ MonoBehaviour:
   watchHeartRate: {fileID: 1703932128}
   heartRateToSpeed: 0.1
   playerCamera: {fileID: 23040537}
+  cameraOffset: {fileID: 1956862962}
   sonarParent: {fileID: 57542648}
   sonar: {fileID: 766148392}
   sonarDots:
@@ -2856,7 +2856,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: -0.004}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 413949634}
   m_Father: {fileID: 1375097754}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -3309,6 +3310,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1942141099}
   m_CullTransparentMesh: 1
+--- !u!4 &1956862962 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 314430965669610471, guid: cf8b0493c1968934c8d290e7866949a0, type: 3}
+  m_PrefabInstance: {fileID: 2119057174}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2119057174
 PrefabInstance:
   m_ObjectHideFlags: 0

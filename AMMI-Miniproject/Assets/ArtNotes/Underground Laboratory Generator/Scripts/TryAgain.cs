@@ -5,7 +5,7 @@ public class TryAgain : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.CompareTag("Player"))
+        if (other.gameObject.layer == 6)
         {
             SceneManager.LoadScene("Menu");
         }

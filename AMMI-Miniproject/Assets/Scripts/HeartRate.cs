@@ -17,6 +17,7 @@ public class HeartRate : MonoBehaviour
 
     [Header("Sonar")]
     [SerializeField] private GameObject playerCamera;
+    [SerializeField] private Transform cameraOffset;
     [SerializeField] private GameObject sonarParent;
     private Transform[] leverLocations;
     [SerializeField] private GameObject sonar;
@@ -91,7 +92,7 @@ public class HeartRate : MonoBehaviour
             SceneManager.LoadScene("Menu");
         }
 
-        sonarParent.transform.localEulerAngles = new Vector3(0, 0, playerCamera.transform.eulerAngles.y);
+        sonarParent.transform.localEulerAngles = new Vector3(0, 0, playerCamera.transform.eulerAngles.y + cameraOffset.localEulerAngles.y);
 
         if (sonarTimer > sonarCooldown)
         {
